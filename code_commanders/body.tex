@@ -1,0 +1,323 @@
+\begin{abstract}
+	This report describes the first phase of a data science effort studying the link between nutrition and mood. The dataset is named nutrition\_labels.csv\cite{haithemhermessi_usda_nutrient} and contains entries for 100,000 food products, including nutritional attributes (calories, fats, sugars, carbohydrates, proteins) and categorical attributes (body type, energy level, mood). In this first phase of work, the plan is to conduct exploratory data analysis (EDA), to identify and remediate possible data quality problems, and to prepare the dataset for subsequent analyses. Future analyses will involve deriving insights from the dataset using standout statistical and visualization tools from Python, so in this report, we look for structural patterns, correlations, and data quality problems, while validating that the dataset is clean, consistent, and ready for predictive analysis.
+\end{abstract}
+
+\section{Introduction}
+Diet plays a critical role in both physical and mental and emotional health. Nutritional science has established that dietary patterns can affect energy, attention, and mood for some time, but a data-driven exploratory analysis of predictability for certain nutrient levels to mood states has not been explored at any level. 
+The goal of this project is to establish a robust machine learning model to predict an individual’s mood, Happy, Neutral or Sad, utilizing the individual’s nutritional profile. To analyze mood state, a large dataset was developed representing food products containing macronutrients (fat, sugar, carbohydrates, and protein) and categorical indicators representing Body Type and Energy Level. 
+This first report aims to describe the process of understanding, cleaning, and exploratory analysis related to the data set. Understanding, cleaning, and exploratory analysis of the data represents the first process of the overall project in order to ensure that the project is utilizing a one cohesive, interpretable data set for predictive modeling in anticipation of later report findings.
+
+\section{Data Problems and Diagnostics}
+In an initial appraisal of the dataset, many potential inconsistencies arose that would have to be dealt with in order to build the model. A number of the numeric variables, such as Total Fat, Total Sugars, Carbohydrates, and Protein, were recorded as text values with the units (“g”) and needed to be converted to numeric types for analysis. The categorical variables of Body Type, Mood, and Energy had limited variations in labeling; however, concepts of standardization were unique to each categorical that would likely result in inconsistencies during the encoding phase.
+The dataset had no missing values and some checks for duplication and outliers were conducted to check for reliability. Statistical summaries created as well as histograms were used to identify extremes, or outliers, and most notably the calorie counts were long right tail distributed, which led to initially higher values. Some products had higher than normal calorie counts, but were retained because they likely represented a legitimate high-energy food product.
+This diagnostic phase established the groundwork for any necessary preprocessing by revealing structural discrepancies and confirming the episodic completeness of the dataset. All variables are ready for transformation and modeling.
+
+\section{Exploratory Data Visualisation}
+Exploratory data visualization was carried out to gain a better understanding of the structure and relationships in the dataset. Count plots were generated to summarize the distribution of categorical variables such as Mood, Body Type, and Energy, which showed that most records fell within the Neutral mood and Balanced body type categories. Box-plots of Calories across moods illustrated that higher calorie items mostly aligned with more positive moods, indicating a possible association between density of calories and mood state.
+Pairwise relationships between nutrients were visualized using correlation heatmaps and scatter-plots. Both showed high positive correlations between Carbohydrates and Sugars, and Protein and Calories. The heatmap further highlighted which nutrients may function as strong predictors of mood. In sum, these visual representations informed feature selection, and informed our hypothesis that a balance of macronutrients supports positive emotional states.
+
+
+\begin{figure}[H]
+	\begin{figure}
+	    \centering
+	    \includegraphics[width=0.75\linewidth]{Protein.png}
+	    \caption{Protein Distribution}
+	    \label{fig:Protein}
+	\end{figure}
+    \end{figure}
+
+\begin{figure}[H]
+	\begin{figure}
+	    \centering
+	    \includegraphics[width=0.5\linewidth]{distrubition.png}
+	    \caption{Distribution of Body Type}
+	    \label{fig:Distribution of Body Type}
+	\end{figure}
+\end{figure}
+
+\begin{figure}[H]
+
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.75\linewidth]{mood.png}
+    \caption{Protein Distribution by Mood}
+    \label{fig:Protein Distribution by Mood}
+\end{figure}
+\end{figure}
+\begin{figure}[H]
+
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.75\linewidth]{energy.png}
+    \caption{Distribution of Body Types by Energy Level}
+    \label{fig:Distribution of Body Types by Energy Level}
+\end{figure}
+\end{figure}
+The first plot ~\ref{fig:Protein Distribution} is  protein consumption is shown across four categories of body types, fat, balanced, slim, and fit, with a violin plot. Each shape and the density of the distributions represent differences in relative distance within and among the distributions. In general, balanced and fit body types appear to have more similarities in protein intake behavior, while fat and slim body types have wider distributions of behavior, suggesting more variability.\\
+
+
+In the second figure ~\ref{fig:Distribution of Body Type} the frequency distribution of the body type categories in the dataset. Most of the participants belonged to the balanced body type category, next was the fat category, followed by slim and fit body types. This overall composition helps inform the previous visualizations to better explain the patterns seen in protein consumption and mood fluctuation.\\ 
+
+
+
+
+Finally, the last figure ~\ref{fig:Distribution of Body Type} is a boxplot examining protein distribution between people with neutral, sad, and happy moods. The data show that happy mood participants tend to have a slightly higher median protein intake. This could suggest a relationship between protein intake and mood. The box does not have much variance across groups, which could imply that mood may contribute to differences in the amount of protein eaten, as well as the variability and consistency.\\
+
+
+Visual analyses such as these provide clarity surrounding the relationships of mood, body type, and protein intake as part of a wider exploratory data analysis process. 
+
+
+
+
+\section{Data Cleaning and Preprocessing}
+Following the visualization and diagnostic stage of these analyses, data cleaning and preprocessing were performed to prepare the dataset for modeling analyses systematically. Units were removed from nutrient columns, and numbers were transformed into numeric values. All categorical features were one-hot encoded to be compatible with machine learning algorithms.
+Data standardization was conducted on number-based attributes to help normalize the differences in measurement scales and to prevent numeric-based features (e.g., calories) with larger numeric values from overshadowing other features. A successive check for any duplicates and mismatches in data types was then executed to ascertain data consistency.
+Feature engineering provided new derived metrics such as Protein-to-Fat Ratio and Sugar-to-Carb Ratio. This step was needed to develop and provide additional predictive significance. The overall effectiveness of the cleaning and transformation processes became part of the dataset's attention to data best practices, integrity, reproducibility, and transparency.
+
+
+
+
+\section{Python Implementation}
+The following Python examples illustrate the practical workflow for diagnosing and cleaning the dataset, generating basic visualizations, and saving results to the \texttt{figs/} directory.
+
+\begin{lstlisting}[language=Python, caption={Load dataset and inspect structure.}]
+import pandas as pd 
+df=pd.read_csv(r'C:\Users\GIZ\Downloads\nutrition_labels (1).csv')
+df.head()
+print(df.dtypes)
+df.describe()
+missing_values=df.isnull().sum()
+print(missing_values)
+
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python, caption={Basic cleaning: remove duplicates and impute missing values.}]
+
+import pandas as pd
+import numpy as np
+
+# Load dataset
+df = pd.read_csv("nutrition_labels (1) (1).csv")
+
+# Rename columns for consistency
+df.rename(columns={
+    "Total Fat": "total_fat",
+    "Total Sugars": "total_sugars",
+    "Carbohydrates (Carbs)": "carbohydrates",
+    "Protein": "protein",
+    "Body Type": "body_type",
+    "Energy": "energy",
+    "Mood": "mood"
+}, inplace=True)
+
+# Remove units (g) and convert to numeric
+nutrient_cols = ["total_fat", "total_sugars", "carbohydrates", "protein"]
+for col in nutrient_cols:
+    df[col] = df[col].str.replace("g", "", regex=False).astype(float)
+
+# Normalize text categories
+for col in ["body_type", "energy", "mood"]:
+    df[col] = df[col].str.lower().str.strip()
+
+
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python, caption={Full project visualisation.}]
+import seaborn as sns
+import matplotlib.pyplot as plt
+plt.figure(figsize=(6,4))
+plt.figure()
+df["body_type"].value_counts().plot(kind="bar")
+plt.title("Distribution of Body Type")
+plt.xlabel("Body Type")
+plt.ylabel("Count")
+plt.show()
+
+# 2. Protein Distribution
+plt.figure()
+plt.hist(df["protein"], bins=30)
+plt.title("Protein Distribution")
+plt.xlabel("Protein (g)")
+plt.ylabel("Frequency")
+plt.show()
+
+# 3. Protein Distribution by Mood
+plt.figure()
+df.boxplot(column="protein", by="mood")
+plt.title("Protein Distribution by Mood")
+plt.suptitle("")
+plt.xlabel("Mood")
+plt.ylabel("Protein (g)")
+plt.show()
+
+# 4. Body Type vs Energy (Stacked Bar)
+energy_body = pd.crosstab(df["energy"], df["body_type"])
+energy_body.plot(kind="bar", stacked=True)
+plt.title("Distribution of Body Types by Energy Level")
+plt.xlabel("Energy Level")
+plt.ylabel("Count")
+plt.show()
+
+
+
+\end{lstlisting}
+\section{Model usage and Training}
+Due to its performance on structured nutrition data and superior performance on categorical variables, a CatBoost \cite{dorogush2018catboost}. classifier with multiple classes was chosen. The ability of this model to interpret its accuracy via the analysis of features was excellent.
+\begin{lstlisting}[language=Python, caption={model code.}]
+from catboost import CatBoostClassifier
+from sklearn.model_selection import StratifiedKFold
+from sklearn.metrics import (
+    accuracy_score,
+    precision_score,
+    recall_score,
+    f1_score,
+    confusion_matrix,
+    ConfusionMatrixDisplay
+)
+import numpy as np
+import matplotlib.pyplot as plt
+
+# =====================================================
+# Feature Matrix & Target (ASSUMED READY)
+# X : features
+# y : encoded target
+# le: label encoder (for class names)
+# =====================================================
+
+# Categorical feature indices
+cat_features = [X.columns.get_loc(col) for col in ["body_type", "energy"]]
+
+# =====================================================
+# Cross-Validation Setup
+# =====================================================
+kf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+
+accuracies = []
+precisions = []
+recalls = []
+f1s = []
+conf_matrices = []
+
+# =====================================================
+# Training & Evaluation
+# =====================================================
+for fold, (train_idx, test_idx) in enumerate(kf.split(X, y), start=1):
+
+    X_train, X_test = X.iloc[train_idx], X.iloc[test_idx]
+    y_train, y_test = y[train_idx], y[test_idx]
+
+    model = CatBoostClassifier(
+        iterations=500,
+        learning_rate=0.05,
+        depth=6,
+        loss_function="MultiClass",
+        eval_metric="Accuracy",
+        random_seed=42,
+        verbose=0
+    )
+
+    model.fit(X_train, y_train, cat_features=cat_features)
+
+    y_pred = model.predict(X_test).ravel()
+
+    accuracies.append(accuracy_score(y_test, y_pred))
+    precisions.append(precision_score(y_test, y_pred, average="macro"))
+    recalls.append(recall_score(y_test, y_pred, average="macro"))
+    f1s.append(f1_score(y_test, y_pred, average="macro"))
+
+    conf_matrices.append(confusion_matrix(y_test, y_pred))
+
+# =====================================================
+# Plot Confusion Matrices
+# =====================================================
+fig, axes = plt.subplots(1, 5, figsize=(22, 4))
+
+for i, cm in enumerate(conf_matrices):
+    disp = ConfusionMatrixDisplay(
+        confusion_matrix=cm,
+        display_labels=le.classes_
+    )
+    disp.plot(ax=axes[i], values_format="d", colorbar=False)
+    axes[i].set_title(f"Fold {i+1}")
+
+plt.tight_layout()
+plt.show()
+
+# =====================================================
+# Final Results
+# =====================================================
+print("Cross-Validation Results (Macro Average):\n")
+
+for i in range(5):
+    print(
+        f"Fold {i+1} | "
+        f"Accuracy: {accuracies[i]:.4f} | "
+        f"Precision: {precisions[i]:.4f} | "
+        f"Recall: {recalls[i]:.4f} | "
+        f"F1-Score: {f1s[i]:.4f}"
+    )
+
+print("\n===== Mean Performance =====")
+print("Accuracy :", np.mean(accuracies))
+print("Precision:", np.mean(precisions))
+print("Recall   :", np.mean(recalls))
+print("F1-Score :", np.mean(f1s))
+
+print("\n===== Standard Deviation =====")
+print("Accuracy :", np.std(accuracies))
+print("Precision:", np.std(precisions))
+print("Recall   :", np.std(recalls))
+print("F1-Score :", np.std(f1s))
+
+\end{lstlisting}
+Here is the full Model code which we used catboost and cross-validation.
+Calculated the Accuracy, Recall, Precision, and F1 Score (for each cross-validation)the results are the following
+===== Mean Performance =====\\
+Accuracy : 0.9681099999999999\\
+Precision: 0.9203385684671026\\
+Recall   : 0.970286725580577\\
+F1-Score : 0.9420786427973669\\
+
+===== Standard Deviation =====\\
+Accuracy : 0.001160344776348845\\
+Precision: 0.0031370363551631595\\
+Recall   : 0.002447616561231602\\
+F1-Score : 0.0018950670579441732\\
+\begin{figure}[H]
+
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.75\linewidth]{matrices.png}
+    \caption{Confusion Matrices after Cross-validation}
+    \label{fig:Confusion Matrices after Cross-validation}
+\end{figure}
+\end{figure}
+
+\section{Results and Discussion}
+After the dataset was fully cleaned and prepared, it achieved complete consistency across all features, with well-defined numerical and categorical variables. The exploratory statistics showed reasonable ranges for nutrients and well-balanced class distributions to use when modeling. 
+To verify and validate the exploratory findings, we conducted initial correlation analyses to explore the relationships between the nutrients and mood classification: nutrients we know from prior studies is considered a top predictor to mood such as protein and carbohydrates; along with Energy Level and Body Type being other meaningful signal in context. The graphic visualizations allowed us to observe reasonably interpretable relationship; for example people with higher energy levels were more positively associated to happier mood classifications. 
+Overall, these observations did validate that the dataset was structurally valid and rich enough to support supervised learning classification. The findings from this phase will transition to the next where classification approaches such as Random Forest and XGBoost will be applied to predict mood inconsistencies by nutrients classification.
+Throughout the five folds of training the model, results from testing were reproducible indicating the model has reliable classification performance across folds without heavily relying upon any particular class.Meanwhile, model's F1 scores averaged across folds showed this model performs effectively for each mood class removing the effects of bias towards higher or lower incidence classes.
+
+Confusion matrix data supports previous claims regarding high accuracy through small discrepancies found across diagonal of confusion matrix with very few errors made with classifying mood classes.
+
+CatBoost's characteristics as a machine learning model indicate its suitability for the classification of dietary mood-related outcomes, given that it can effectively process both categorical and numerical input data simultaneously without the need for significant additional preprocessing techniques (such as one-hot encoding). This efficient processing of both input types allows CatBoost to capture very complex relationships between the relationships between nutrition (e.g., fats, sugars, carbs, proteins) and body type/energy level.
+
+The use of macro-averaged performance measurements improves the accuracy of performance evaluations because it gives equal weight to all classes of mood. This is especially important when dealing with class imbalances within a sample in a real-world setting. The relatively even performance of the model across each of the folds indicates that it does not exhibit any significant degree of overfitting and can, therefore, provide accurate predictions when used on previously unseen samples.
+
+The misclassifications highlighted in the confusion matrices can be partially attributed to the fact that certain categories of mood share many of the same nutritional characteristics (i.e., many of the same types of macronutrients). For example, certain food items may contain similar amounts of macronutrients, but can be classified into very different mood categories. This ambiguity is naturally introduced into the classification process.
+
+
+
+\section{Conclusion}
+In this aspect of the project, we accomplished the successful preparation of a complex nutrition-based dataset suitable for machine learning analysis. The data was systematically diagnosed, visualized, and cleaned, taking it from a raw textual form to a structured, understandable, and model-ready format. The exploration confirmed some truly meaningful patterns that exist between nutrient composition and mood, validating the worth of embarking on some predictive modeling.
+The next steps will entail modeling and validating classification models to predict mood from nutritional variables. The results of this project could have implications for personalized diet planning, wellness applications, and future studies on the link between foods and feelings.
+The authors developed a model for classifying mood states using CatBoost, a type of classification algorithm that uses both categorical and numerical inputs (features). The authors created this model through stratified cross-validation and evaluated it using several different performance metrics to evaluate how well it performs overall and across all folds. The authors presented data demonstrating that the model produced highly accurate and consistent results for all categories.
+
+These results suggest that the CatBoost framework is able to effectively model the relationships between categorical variables and continuous variables (as seen in the precision), and that the CatBoost framework produces similar values for precision, recall, and F1 score across all categories. Therefore, the use of the CatBoost framework would make it well suited for use in multi-class classification problems with mixed data types.
+
+Future studies may examine including additional variables that could improve predictions, for example, dietary micronutrient, meal time, or personal behavior. The effectiveness of the CatBoost framework could also be proved through a side-by-side comparison to other creating machine learning models or deep learning approaches to modeling moods.
+
